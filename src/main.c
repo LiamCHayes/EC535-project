@@ -20,13 +20,24 @@ int main() {
     int success = imu_init(imu_file_handle);
     if (success != 0) {
         perror("Could not initialize IMU device");
+    // Set up encoder
+    const char *adc_path = "/sys/bus/iio/devices/iio:device0/in_voltage";
+    FILE *fp;
+    char file_path[100];
+    sprintf(file_path, "%s%d_raw", adc_path, ENCODER_ANALOG_PIN);
+
+    encoder_file_handle = fopen(file_path, "r");
+    if (fp == NULL) {
+        perror("Error opening file\n");
+        return 1;
+    }
         exit(1);
     }
 
     // Loop and get data
     for (int i=0; i<10000; i++) {
         imu_data_t imu_data = imu_read(imu_file_handle);
-        double encoder_postion = get_encoder_rot(ENCODER_ANALOG_PIN);
+        double encoder_postion = get_encoder_rot(encoder_file_handle);
 
 	// printf("Gyroscope X: %.03f, Y: %.03f, Z: %.03f\n", imu_data.gyro_x, imu_data.gyro_y, imu_data.gyro_z);
     printf("Encoder: %.03f\n", encoder_postion);
